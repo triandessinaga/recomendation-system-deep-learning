@@ -1,0 +1,85 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Data files (large)
+data/ml-25m/
+data/*.zip
+*.csv
+*.dat
+
+# Model files (large)
+models/*.h5
+models/*.pkl
+models/*.pth
+*.weights
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+
+# Temporary files
+*.tmp
+*.bak
+~*
+
+# ============================================
+# FILE PRIBADI DOSEN (TIDAK DI-PUSH KE GITHUB)
+# ============================================
+
+# Panduan Pengajaran (Pribadi Dosen)
+TEACHING_GUIDE.md
+MATERI_PEMBELAJARAN.md
+
+# Dokumentasi Internal
+RINGKASAN_SISTEM.md
+STATUS.md
+CARA_MENGGUNAKAN.md
+PANDUAN_CEPAT.md
+MULAI_DISINI.txt
+
+# Setup Guides (Sudah ada di README)
+SETUP_FROM_SCRATCH.md
+GITHUB_SETUP.md
+PUSH_TO_GITHUB_NOW.md
+GIT_COMMANDS.txt
+
+# Architecture (Terlalu detail untuk mahasiswa)
+ARCHITECTURE.md
+
+# Test files
+test_api.bat
+
+# Private notes
+NOTES.md
+TODO.md
+PRIVATE/

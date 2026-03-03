@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Learning Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .model-card {
+            padding: 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .model-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .model-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .model-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .model-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .status.training {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .recommendations {
+            margin-top: 2rem;
+        }
+
+        .recommendations ul {
+            list-style: none;
+        }
+
+        .recommendations li {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .rank {
+            width: 35px;
+            height: 35px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+
+        .title {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .score {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .domain-selector {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .domain-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .domain-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .domain-btn.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .artist-info {
+            color: #888;
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+
+        .genre-badge {
+            display: inline-block;
+            background: #f0f4ff;
+            color: #667eea;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎬 Deep Learning Recommendation System</h1>
+        <p>Sistem Rekomendasi Berbasis Neural Network</p>
+        
+        <!-- Domain Selector -->
+        <div class="domain-selector">
+            <button class="domain-btn active" onclick="selectDomain('movie')" id="movieBtn">
+                🎬 Movies
+            </button>
+            <button class="domain-btn" onclick="selectDomain('music')" id="musicBtn">
+                🎵 Music
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section">
+            <h2>Pilih Model Deep Learning</h2>
+            <div class="model-grid" id="modelGrid"></div>
+        </div>
+
+        <div class="section">
+            <h2>Training Model</h2>
+            <div class="training-info" id="trainingInfo" style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                <p style="margin: 0.5rem 0;"><strong>Dataset:</strong> <span id="datasetName">MovieLens</span></p>
+                <p style="margin: 0.5rem 0;"><strong>Domain:</strong> <span id="domainName">Movies</span></p>
+                <p style="margin: 0.5rem 0;"><strong>Model:</strong> <span id="modelName">NCF</span></p>
+            </div>
+            <button onclick="startTraining()" id="trainBtn">Start Training</button>
+            <div id="trainingStatus"></div>
+        </div>
+
+        <div class="section">
+            <h2>Dapatkan Rekomendasi</h2>
+            <div class="input-group">
+                <input type="number" id="userId" placeholder="Masukkan User ID (contoh: 123)" min="1">
+                <button onclick="getRecommendations()">Get Recommendations</button>
+            </div>
+            <div id="recommendations"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let selectedModel = 'ncf';
+        let selectedDomain = 'movie';
+
+        const models = [
+            {
+                id: 'ncf',
+                name: 'Neural Collaborative Filtering',
+                description: 'Kombinasi GMF dan MLP untuk collaborative filtering'
+            },
+            {
+                id: 'vae',
+                name: 'Variational Autoencoder',
+                description: 'VAE untuk user-item interaction reconstruction'
+            },
+            {
+                id: 'wide_deep',
+                name: 'Wide & Deep',
+                description: 'Kombinasi linear dan deep learning'
+            },
+            {
+                id: 'dlrm',
+                name: 'DLRM',
+                description: 'Deep Learning Recommendation Model dari Facebook'
+            }
+        ];
+
+        function selectDomain(domain) {
+            selectedDomain = domain;
+            
+            // Update button states
+            document.getElementById('movieBtn').classList.toggle('active', domain === 'movie');
+            document.getElementById('musicBtn').classList.toggle('active', domain === 'music');
+            
+            // Update header
+            const header = document.querySelector('.header h1');
+            if (domain === 'music') {
+                header.innerHTML = '🎵 Deep Learning Music Recommendation';
+            } else {
+                header.innerHTML = '🎬 Deep Learning Recommendation System';
+            }
+            
+            // Update training info
+            updateTrainingInfo();
+            
+            // Clear previous recommendations
+            document.getElementById('recommendations').innerHTML = '';
+        }
+
+        function updateTrainingInfo() {
+            const datasetName = document.getElementById('datasetName');
+            const domainName = document.getElementById('domainName');
+            const modelName = document.getElementById('modelName');
+            
+            if (selectedDomain === 'music') {
+                datasetName.textContent = 'Music Dataset (Spotify-like)';
+                domainName.textContent = 'Music (5,000 songs, 20 genres)';
+            } else {
+                datasetName.textContent = 'MovieLens';
+                domainName.textContent = 'Movies';
+            }
+            
+            // Update model name
+            const model = models.find(m => m.id === selectedModel);
+            modelName.textContent = model ? model.name : 'NCF';
+        }
+
+        // Initialize model grid
+        function initModels() {
+            const grid = document.getElementById('modelGrid');
+            models.forEach(model => {
+                const card = document.createElement('div');
+                card.className = `model-card ${model.id === selectedModel ? 'selected' : ''}`;
+                card.onclick = () => selectModel(model.id);
+                card.innerHTML = `
+                    <h3>${model.name}</h3>
+                    <p>${model.description}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectModel(modelId) {
+            selectedModel = modelId;
+            document.querySelectorAll('.model-card').forEach((card, idx) => {
+                card.classList.toggle('selected', models[idx].id === modelId);
+            });
+            
+            // Update training info
+            updateTrainingInfo();
+        }
+
+        async function startTraining() {
+            const btn = document.getElementById('trainBtn');
+            const statusDiv = document.getElementById('trainingStatus');
+            
+            btn.disabled = true;
+            btn.innerHTML = 'Training... <span class="loading"></span>';
+            
+            // Determine dataset based on domain
+            const dataset = selectedDomain === 'music' ? 'music_dataset' : 'movielens';
+            
+            try {
+                const response = await fetch(`${API_URL}/train`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model_type: selectedModel,
+                        dataset: dataset,
+                        domain: selectedDomain,
+                        epochs: 10,
+                        batch_size: 256,
+                        learning_rate: 0.001
+                    })
+                });
+                
+                const data = await response.json();
+                
+                const domainLabel = selectedDomain === 'music' ? 'Music' : 'Movies';
+                const datasetLabel = selectedDomain === 'music' ? 'Music Dataset (5,000 songs)' : 'MovieLens';
+                
+                statusDiv.innerHTML = `
+                    <div class="status completed">
+                        ✓ Training Started!<br>
+                        Job ID: ${data.job_id}<br>
+                        Model: ${data.model_type}<br>
+                        Dataset: ${datasetLabel}<br>
+                        Domain: ${domainLabel}
+                    </div>
+                `;
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="status" style="background: #f8d7da; color: #721c24;">
+                        ✗ Error: ${error.message}
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Start Training';
+            }
+        }
+
+        async function getRecommendations() {
+            const userId = document.getElementById('userId').value;
+            const recDiv = document.getElementById('recommendations');
+            
+            if (!userId) {
+                alert('Masukkan User ID terlebih dahulu!');
+                return;
+            }
+            
+            recDiv.innerHTML = '<p>Loading recommendations...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/recommend`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: parseInt(userId),
+                        top_k: 10,
+                        model_type: selectedModel,
+                        domain: selectedDomain
+                    })
+                });
+                
+                const data = await response.json();
+                
+                let itemsHtml = '';
+                if (selectedDomain === 'music') {
+                    itemsHtml = data.recommendations.map((rec, idx) => `
+                        <li>
+                            <span class="rank">${idx + 1}</span>
+                            <div class="title">
+                                🎵 ${rec.title}
+                                <span class="artist-info">by ${rec.artist}</span>
+                                <span class="genre-badge">${rec.genre}</span>
+                            </div>
+                            <span class="score">${rec.score.toFixed(4)}</span>
+                        </li>
+                    `).join('');
+                } else {
+                    itemsHtml = data.recommendations.map((rec, idx) => `
+                        <li>
+                            <span class="rank">${idx + 1}</span>
+                            <span class="title">🎬 ${rec.title}</span>
+                            <span class="score">${rec.score.toFixed(4)}</span>
+                        </li>
+                    `).join('');
+                }
+                
+                const domainLabel = selectedDomain === 'music' ? 'Songs' : 'Movies';
+                recDiv.innerHTML = `
+                    <div class="recommendations">
+                        <h3>Top 10 ${domainLabel} untuk User ${data.user_id}:</h3>
+                        <ul>${itemsHtml}</ul>
+                    </div>
+                `;
+            } catch (error) {
+                recDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+
+        // Initialize on load
+        initModels();
+        updateTrainingInfo();
+    </script>
+</body>
+</html>

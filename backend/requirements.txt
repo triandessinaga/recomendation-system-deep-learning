@@ -1,0 +1,14 @@
+# Core ML Libraries
+tensorflow>=2.10.0
+scikit-learn>=1.1.0
+numpy>=1.23.0
+pandas>=1.5.0
+
+# Web Framework
+fastapi>=0.95.0
+uvicorn>=0.21.0
+pydantic>=1.10.0
+
+# Utils
+python-multipart>=0.0.6
+python-dotenv>=1.0.0
