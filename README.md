@@ -21,8 +21,8 @@ Sistem rekomendasi berbasis deep learning untuk film dan musik menggunakan Neura
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/username/deep-learning-recsys.git
-cd deep-learning-recsys
+git clone https://github.com/triandessinaga/recomendation-system-deep-learning.git
+cd recomendation-system-deep-learning
 ```
 
 ### 2. Install Dependencies
@@ -94,7 +94,7 @@ jupyter notebook notebooks/04_music_recommendation_case_study.ipynb
 ## 🏗️ Project Structure
 
 ```
-deep-learning-recsys/
+recomendation-system-deep-learning/
 ├── backend/
 │   ├── models/
 │   │   ├── ncf.py              # Neural Collaborative Filtering
@@ -349,12 +349,6 @@ This project is for educational purposes.
 
 ---
 
-## 📞 Support
 
-For questions or issues:
-- Open an issue on GitHub
-- Contact: your-email@example.com
-
----
 
 **Happy Learning! 🎓**
